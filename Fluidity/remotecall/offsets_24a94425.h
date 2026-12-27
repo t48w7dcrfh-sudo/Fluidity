@@ -210,6 +210,7 @@ typedef enum {
     KRWDuoRemoteCallTarget24A446,
     KRWDuoRemoteCallTarget24B156H18,
     KRWDuoRemoteCallTarget17_2_24A446,
+    KRWDuoRemoteCallTarget19_3_24A446,
 } KRWDuoRemoteCallTarget;
 
 static inline int KRWDuoSystemValueEquals(const char *name,
@@ -242,6 +243,9 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
         } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone17,2") &&
                    KRWDuoSystemValueEquals("kern.osversion", "24A446")) {
             target = KRWDuoRemoteCallTarget17_2_24A446;
+        } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone19,3") &&
+                   KRWDuoSystemValueEquals("kern.osversion", "24A446")) {
+            target = KRWDuoRemoteCallTarget19_3_24A446;
         } else {
             target = KRWDuoRemoteCallTargetUnsupported;
         }
@@ -313,6 +317,24 @@ KRWDuoRemoteCallOffsetsForCurrentTarget(void)
             offsets.thread_mach_exc_type = 0x3c4;
             offsets.thread_mach_exc_code = 0x3c8;
             offsets.thread_mach_exc_subcode = 0x3d0;
+        });
+        return &offsets;
+    }
+    if (target == KRWDuoRemoteCallTarget19_3_24A446) {
+        static dispatch_once_t once;
+        static KRWDuoRemoteCallOffsets offsets;
+        dispatch_once(&once, ^{
+            // iPhone19,3 (iPhone 18 Pro Max) on 27.0.1, build 24A446.
+            // Same arm64e.x1 XNU release as iPhone19,2/24A446; the task/proc/
+            // thread field layout is inherited from that table.  allproc was
+            // derived from the iPhone19,3 kernelcache with the Terminus KPF
+            // and matches the static image layout.  No PID hash descriptor is
+            // populated, so lookups walk allproc; platform_task_policy is not
+            // referenced by this build's RemoteCall path.
+            offsets = kKRWDuoRemoteCallOffsets24A94425;
+            offsets.allproc = UINT64_C(0xfffffe000b780840);
+            offsets.pid_hash_descriptor = 0;
+            offsets.platform_task_policy = 0;
         });
         return &offsets;
     }
