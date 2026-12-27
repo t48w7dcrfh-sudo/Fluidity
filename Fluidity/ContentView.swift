@@ -105,7 +105,7 @@ struct ContentView: View {
                 Section {
                     Label("不支持的设备或系统版本", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                    Text("Fluidity 支持 iPhone19,4 / 24A94425、iPhone19,2 / 24A446、iPhone18,1 / 24B156 和 iPhone17,2 / 24A446。")
+                    Text("Fluidity 支持 iPhone19,4 / 24A94425、iPhone19,2 / 24A446、iPhone19,3 / 24A446、iPhone18,1 / 24B156 和 iPhone17,2 / 24A446。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } header: {
